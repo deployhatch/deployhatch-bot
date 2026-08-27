@@ -8,6 +8,7 @@ const {
 } = require("discord.js");
 const config = require("./config");
 const { commands } = require("./commands");
+const { registerCommands } = require("./register-commands");
 
 if (!config.discordToken) {
   console.error("Missing DISCORD_TOKEN.");
@@ -27,7 +28,7 @@ client.once(Events.ClientReady, (readyClient) => {
   console.log("============================================================");
 
   readyClient.user.setPresence({
-    activities: [{ name: "apps hatch 🚀", type: ActivityType.Watching }],
+    activities: [{ name: "apps hatch ðŸš€", type: ActivityType.Watching }],
     status: "online",
   });
 });
@@ -53,4 +54,18 @@ client.on(Events.InteractionCreate, async (interaction) => {
 process.on("unhandledRejection", (error) => console.error("UNHANDLED_REJECTION", error));
 process.on("uncaughtException", (error) => console.error("UNCAUGHT_EXCEPTION", error));
 
-client.login(config.discordToken);
+async function start() {
+  console.log("Registering Deploy Hatch slash commands...");
+
+  await registerCommands();
+
+  console.log("Slash commands registered. Connecting bot...");
+
+  await client.login(config.discordToken);
+}
+
+start().catch((error) => {
+  console.error("DEPLOY_HATCH_BOT_STARTUP_FAILED");
+  console.error(error);
+  process.exit(1);
+});
